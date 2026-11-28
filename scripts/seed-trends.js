@@ -43,11 +43,17 @@ function getWeekStart() {
 }
 
 try {
+  // Cache warming is optional. Bound all of its network work together so a
+  // slow database or model cannot prevent Vite from building the website.
+  const deadline = AbortSignal.timeout(45_000)
   const weekStart = getWeekStart()
   console.log(`seed-trends: checking cache for week ${weekStart}`)
 
   const { createClient } = await import('@supabase/supabase-js')
-  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } })
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
+    auth: { persistSession: false },
+    global: { fetch: (url, options) => fetch(url, { ...options, signal: deadline }) },
+  })
 
   const { data: existing } = await supabase
     .from('career_trends_cache')
@@ -89,6 +95,7 @@ Response format — JSON array only, no extra text:
 ]`
 
   const r = await fetch('https://api.anthropic.com/v1/messages', {
+    signal: deadline,
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
