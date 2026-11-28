@@ -138,6 +138,10 @@ For certifications: recommend up to 3 and choose ONLY from this verified list, u
       const { kept, dropped } = grounded || { kept: [], dropped: [] }
       if (!kept.length) return res.status(502).json({ error: 'We could not produce a translation we can trace to your specialty reference or to what you provided. Please try again.' })
       result.civilianTranslation = kept
+      // Transition advice must not turn a rank or publication duty into a
+      // personal claim. Use an action the person can take, not model-written
+      // assertions about their experience, even when the model returns one.
+      result.identityTip = 'Choose one task you actually performed or practiced. Explain it in plain civilian language, and describe your own contribution. Include supervision or results only when your experience supports them.'
       result.translationBasis = {
         publication: kept.filter(k => k.basis === 'publication').length,
         personal: kept.filter(k => k.basis === 'personal').length,
