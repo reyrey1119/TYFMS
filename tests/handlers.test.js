@@ -72,7 +72,7 @@ test('mil-reference: a missing rank asks the user and never calls the model', as
 
 test('a valid translation still reaches the model once, and invented certifications are dropped', async () => {
   stubModel(JSON.stringify({
-    civilianTitles: ['a'], transferableSkills: ['b'], careerPaths: [], targetIndustries: [], identityTip: 't',
+    civilianTitles: ['a'], transferableSkills: ['b'], careerPaths: [], targetIndustries: [], identityTip: 'Your E-7 rank means you supervised staff and managed budgets.',
     civilianTranslation: [{ basis: 'personal', evidence: 'I inspected maintenance records', militarySkill: 's', civilianEquivalent: 'c', civilianFunctions: ['f'], verify: 'v' }],
     certifications: [{ name: 'Certified Maintenance Manager (CMM)', why: 'invented' }, { name: 'CMRP', why: 'real' }],
   }))
@@ -82,6 +82,8 @@ test('a valid translation still reaches the model once, and invented certificati
   assert.equal(modelCalls.length, 1)
   assert.deepEqual(res.body.certifications.map(c => c.name), ['Certified Maintenance & Reliability Professional (CMRP)'])
   assert.ok(res.body.certifications[0].url.startsWith('https://'))
+  assert.match(res.body.identityTip, /task you actually performed or practiced/)
+  assert.doesNotMatch(res.body.identityTip, /E-7|managed budgets|means you supervised/)
 })
 
 // ── finding 4: no duties from the occupation code ────────────────────────────
